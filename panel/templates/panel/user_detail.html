@@ -1,0 +1,40 @@
+{% extends "panel/base.html" %}
+{% load panel_format %}
+{% block title %}Detalle de usuario{% endblock %}
+{% block content %}
+<p><a href="{% url 'panel:users' %}">← Volver a usuarios</a></p>
+<h1>{{ account.email }}</h1>
+<p class="muted">{{ account.username }} · Cuenta {% if account.is_active %}habilitada{% else %}deshabilitada{% endif %}</p>
+<div class="actions">
+  <a class="button" href="{% url 'panel:user_edit' account.pk %}">Editar datos</a>
+  {% if not account.is_superuser %}
+    {% if account.is_active %}<a class="button danger" href="{% url 'panel:user_status' account.pk %}?action=deactivate">Desactivar usuario</a>
+    {% else %}<a class="button secondary" href="{% url 'panel:user_status' account.pk %}?action=activate">Activar usuario</a>{% endif %}
+  {% endif %}
+</div>
+<div class="panel">
+  <h2>Datos de la cuenta</h2>
+  <dl><dt>Nombre</dt><dd>{% if account.first_name or account.last_name %}{{ account.first_name }} {{ account.last_name }}{% else %}—{% endif %}</dd><dt>Registro</dt><dd>{{ account.date_joined|date:"d/m/Y H:i" }}</dd><dt>Último acceso</dt><dd>{{ account.last_login|date:"d/m/Y H:i"|default:"—" }}</dd><dt>Superusuario</dt><dd>{% if account.is_superuser %}Sí{% else %}No{% endif %}</dd></dl>
+</div>
+<div class="panel">
+  <h2>Suscripción</h2>
+  {% if account.subscription %}
+  <dl>
+    <dt>Estado guardado</dt><dd>{{ account.subscription.get_status_display }}</dd>
+    <dt>Acceso por suscripción</dt><dd>{% if account.subscription.is_entitled %}Vigente{% else %}No vigente{% endif %}</dd>
+    <dt>Fin de prueba</dt><dd>{{ account.subscription.trial_ends_at|date:"d/m/Y H:i" }}</dd>
+    <dt>Fin de periodo pagado</dt><dd>{{ account.subscription.period_ends_at|date:"d/m/Y H:i"|default:"—" }}</dd>
+    <dt>Cancelación programada</dt><dd>{% if account.subscription.cancel_at_period_end %}Sí{% else %}No{% endif %}</dd>
+  </dl>
+  <p class="muted">El acceso efectivo también requiere que la cuenta esté habilitada. La información de pagos se actualiza mediante Stripe.</p>
+  {% else %}<p class="muted">Este usuario no tiene una suscripción registrada.</p>{% endif %}
+</div>
+<div class="panel table-wrap">
+  <h2>Últimos pagos</h2>
+  <table>
+    <thead><tr><th>Fecha</th><th>Importe</th><th>Estado</th><th>Periodo</th></tr></thead>
+    <tbody>{% for payment in payments %}<tr><td>{{ payment.paid_at|date:"d/m/Y H:i"|default:"—" }}</td><td>{{ payment.amount|currency_units|floatformat:2 }} {{ payment.currency|upper }}</td><td>{{ payment.get_status_display }}</td><td>{{ payment.period_start|date:"d/m/Y"|default:"—" }} – {{ payment.period_end|date:"d/m/Y"|default:"—" }}</td></tr>{% empty %}<tr><td colspan="4">No hay pagos registrados.</td></tr>{% endfor %}</tbody>
+  </table>
+  <p><a href="{% url 'panel:payments' %}?q={{ account.email|urlencode }}">Ver pagos de este usuario</a></p>
+</div>
+{% endblock %}

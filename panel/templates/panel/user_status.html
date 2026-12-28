@@ -1,0 +1,13 @@
+{% extends "panel/base.html" %}
+{% block title %}Cambiar estado{% endblock %}
+{% block content %}
+<h1>{% if action == 'deactivate' %}Desactivar{% else %}Activar{% endif %} usuario</h1>
+<div class="panel">
+  <p>Confirma que deseas {% if action == 'deactivate' %}desactivar{% else %}activar{% endif %} la cuenta <strong>{{ account.email }}</strong>.</p>
+  <p class="muted">Esto no cancela la suscripción ni detiene cobros en Stripe. La desactivación no llega inmediatamente a dispositivos sin conexión.</p>
+  <form method="post">
+    {% csrf_token %}<input type="hidden" name="action" value="{{ action }}">
+    <div class="actions"><button {% if action == 'deactivate' %}class="danger"{% endif %} type="submit">Confirmar</button><a class="button secondary" href="{% url 'panel:user_detail' account.pk %}">Cancelar</a></div>
+  </form>
+</div>
+{% endblock %}

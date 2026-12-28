@@ -1,0 +1,18 @@
+{% extends "panel/base.html" %}
+{% block title %}Resumen{% endblock %}
+{% block content %}
+<h1>Panel de administración</h1>
+<p class="muted">Consulta usuarios, suscripciones y pagos de SABIX.</p>
+<div class="cards">
+  <div class="card">Usuarios registrados<strong>{{ user_count }}</strong></div>
+  <div class="card">Usuarios habilitados<strong>{{ active_users }}</strong></div>
+  <div class="card">Suscripciones en prueba<strong>{{ trial_count }}</strong></div>
+  <div class="card">Suscripciones con estado activa<strong>{{ active_subscriptions }}</strong></div>
+  <div class="card">Con pago pendiente<strong>{{ past_due }}</strong></div>
+</div>
+<div class="panel">
+  <h2>Información importante</h2>
+  <p class="muted">Los estados reflejan la información guardada en SABIX. Una suscripción puede haber vencido aunque su estado aún diga activa o en prueba; consulta su acceso y fechas en el detalle.</p>
+  <p class="muted">Las suscripciones y pagos son de consulta. La desactivación de un usuario no cancela su suscripción ni detiene cobros en Stripe.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Panel{% endblock %} · SABIX</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #183b32; background: #f5f5ef; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: #286d52; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #c7ddaa; outline-offset: 2px; }
+    .header { background: #183b32; color: white; padding: 18px 24px; }
+    .header-inner, main { max-width: 1200px; margin: auto; }
+    .header-inner { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; }
+    .brand { color: white; font-size: 20px; font-weight: 800; letter-spacing: 2px; text-decoration: none; }
+    .header nav { display: flex; flex-wrap: wrap; gap: 16px; }
+    .header nav a { color: white; font-size: 14px; text-decoration: none; }
+    .session { margin-left: auto; display: flex; gap: 12px; align-items: center; font-size: 13px; overflow-wrap: anywhere; }
+    .logout { border: 1px solid #85a798; background: transparent; color: white; }
+    main { padding: 28px 20px 60px; }
+    h1 { font-size: clamp(24px, 5vw, 32px); margin: 0 0 8px; overflow-wrap: anywhere; }
+    h2 { font-size: 18px; margin-top: 0; }
+    .muted { color: #596e63; line-height: 1.5; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 24px 0; }
+    .card, .panel { background: white; border: 1px solid #e4e8e0; border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .card strong { display: block; font-size: 28px; margin-top: 8px; }
+    .panel h2 { margin-bottom: 14px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; min-width: 580px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #e4e8e0; vertical-align: top; font-size: 14px; overflow-wrap: anywhere; }
+    th { color: #596e63; font-size: 12px; }
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin: 20px 0; }
+    .filters label { margin: 0; }
+    label { display: block; font-size: 13px; font-weight: 700; margin: 16px 0 5px; }
+    input, select { font: inherit; max-width: 100%; padding: 10px; border: 1px solid #cdd8cf; border-radius: 8px; background: white; }
+    .form-fields input { display: block; width: min(100%, 500px); }
+    button, .button { display: inline-block; font: inherit; font-size: 14px; font-weight: 700; border: 0; border-radius: 8px; padding: 10px 14px; background: #2f7259; color: white; cursor: pointer; text-decoration: none; }
+    .button.secondary { background: #e5efe6; color: #183b32; }
+    .button.danger, button.danger { background: #a63d35; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .message { background: #e5efe6; padding: 12px; border-radius: 8px; margin-bottom: 16px; }
+    .errors, .errorlist { color: #a63d35; }
+    .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 18px; font-size: 14px; }
+    dl { display: grid; grid-template-columns: minmax(130px, 200px) 1fr; gap: 10px; }
+    dt { color: #596e63; font-weight: 700; }
+    dd { margin: 0; overflow-wrap: anywhere; }
+    @media (max-width: 640px) { .header-inner { align-items: flex-start; } .session { margin-left: 0; width: 100%; } main { padding: 22px 14px 45px; } dl { grid-template-columns: 1fr; gap: 4px; } dd { margin-bottom: 10px; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'panel:dashboard' %}">SABIX</a>
+      <nav aria-label="Navegación principal">
+        <a href="{% url 'panel:dashboard' %}">Resumen</a>
+        <a href="{% url 'panel:users' %}">Usuarios</a>
+        <a href="{% url 'panel:subscriptions' %}">Suscripciones</a>
+        <a href="{% url 'panel:payments' %}">Pagos</a>
+      </nav>
+      <div class="session">
+        <span>{{ request.user.email }}</span>
+        <form action="{% url 'panel:logout' %}" method="post">{% csrf_token %}<button class="logout" type="submit">Cerrar sesión</button></form>
+      </div>
+    </div>
+  </header>
+  <main>
+    {% for message in messages %}<div class="message" role="status">{{ message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

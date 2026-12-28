@@ -1,0 +1,18 @@
+{% extends "panel/base.html" %}
+{% load panel_format %}
+{% block title %}Pagos{% endblock %}
+{% block content %}
+<h1>Pagos</h1>
+<p class="muted">Historial de pagos guardado a partir de los eventos de Stripe.</p>
+<form class="filters" method="get">
+  <label>Buscar<br><input type="search" name="q" value="{{ query }}" placeholder="Correo o usuario"></label>
+  <label>Estado<br><select name="status"><option value="">Todos</option>{% for value, label in statuses %}<option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+  <button type="submit">Buscar</button><a class="button secondary" href="{% url 'panel:payments' %}">Limpiar</a>
+</form>
+<div class="panel table-wrap">
+  <table><thead><tr><th>Usuario</th><th>Fecha</th><th>Importe</th><th>Estado</th><th>Periodo</th></tr></thead>
+    <tbody>{% for payment in page_obj %}<tr><td><a href="{% url 'panel:user_detail' payment.user_id %}">{{ payment.user.email }}</a></td><td>{{ payment.paid_at|date:"d/m/Y H:i"|default:"—" }}</td><td>{{ payment.amount|currency_units|floatformat:2 }} {{ payment.currency|upper }}</td><td>{{ payment.get_status_display }}</td><td>{{ payment.period_start|date:"d/m/Y"|default:"—" }} – {{ payment.period_end|date:"d/m/Y"|default:"—" }}</td></tr>{% empty %}<tr><td colspan="5">No se encontraron pagos.</td></tr>{% endfor %}</tbody>
+  </table>
+  {% include "panel/pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "panel/base.html" %}
+{% block title %}Usuarios{% endblock %}
+{% block content %}
+<h1>Usuarios</h1>
+<p class="muted">Busca y administra las cuentas registradas.</p>
+<form class="filters" method="get">
+  <label>Buscar<br><input type="search" name="q" value="{{ query }}" placeholder="Correo, usuario o nombre"></label>
+  <label>Estado<br><select name="status"><option value="">Todos</option><option value="active" {% if status == 'active' %}selected{% endif %}>Habilitados</option><option value="inactive" {% if status == 'inactive' %}selected{% endif %}>Deshabilitados</option></select></label>
+  <button type="submit">Buscar</button>
+  <a class="button secondary" href="{% url 'panel:users' %}">Limpiar</a>
+</form>
+<div class="panel table-wrap">
+  <table>
+    <thead><tr><th>Usuario</th><th>Nombre</th><th>Cuenta</th><th>Suscripción</th><th>Registro</th></tr></thead>
+    <tbody>
+      {% for account in page_obj %}
+      <tr>
+        <td><a href="{% url 'panel:user_detail' account.pk %}">{{ account.email }}</a><br><span class="muted">{{ account.username }}</span></td>
+        <td>{% if account.first_name or account.last_name %}{{ account.first_name }} {{ account.last_name }}{% else %}—{% endif %}</td>
+        <td>{% if account.is_active %}Habilitada{% else %}Deshabilitada{% endif %}</td>
+        <td>{% if account.subscription %}{{ account.subscription.get_status_display }}{% else %}Sin suscripción{% endif %}</td>
+        <td>{{ account.date_joined|date:"d/m/Y" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5">No se encontraron usuarios.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  {% include "panel/pagination.html" %}
+</div>
+{% endblock %}
